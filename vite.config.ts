@@ -13,7 +13,7 @@ export default defineConfig({
           attrs: {
             'http-equiv': 'Content-Security-Policy',
             content:
-              "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'none'; base-uri 'self'; object-src 'none'; form-action 'none'",
+              "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' blob: https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'",
           },
           injectTo: 'head-prepend',
         },

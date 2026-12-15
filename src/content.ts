@@ -19,11 +19,11 @@ export const copy = {
     available: 'OPEN TO INTERNSHIPS & COLLABORATION',
     role: 'Full-Stack Developer',
     headline: 'Web interfaces for learning and everyday tasks.',
-    identity: 'Matsvey Makushenka / Frontend developer',
+    identity: 'Matsvey Makushenka / Full-Stack Developer',
     intro:
-      'I build interfaces with React, TypeScript and JavaScript. In Klasna, I contributed to the frontend of an education platform for students and teachers.',
+      'I build web applications with Node.js, Express and JavaScript. In Klasna, I contributed to the frontend of an education platform for students and teachers.',
     subintro:
-      'Frontend is my focus. I’m also learning Node.js and Express to understand the complete application.',
+      'My focus is full-stack development: from user interfaces to server-side logic.',
     preview: 'Explore the interface',
     previewNote: 'Product screenshots · Not a live application',
     problem: 'The problem',
@@ -31,14 +31,14 @@ export const copy = {
       'Students and teachers need different views of schedules, grades, assignments and learning materials in one platform.',
     contribution: 'My contribution',
     contributionText:
-      'Frontend development in a team of three, using React, TypeScript and React Router. The screens below show the student, teacher and sign-in interfaces.',
+      'Frontend development in a team of three, using React, TypeScript and React Router. Built the student, teacher and sign-in interfaces.',
     delivery: 'Project scope',
     deliveryText:
       'A team prototype with two user roles. The backend uses TypeScript and SQLite3. These describe the team’s stack, not my personal backend contribution.',
     engineering: 'Scope and technical context',
     architecture: 'React interface → application backend → SQLite3',
     evidence:
-      'Prototype scope: 2 user roles, 3 screen previews, team of 3. Performance and user-impact metrics have not been measured.',
+      'Prototype scope: 2 user roles, team of 3. Performance and user-impact metrics have not been measured.',
     moreWork: 'Belavia / Flight information interface',
     belaviaType: 'ITSTEP coursework · Vanilla JavaScript',
     belaviaText:
@@ -126,13 +126,13 @@ export const copy = {
     lightTheme: 'СВЕТЛАЯ ТЕМА',
     lbsuLink: 'Сайт LBSU',
     available: 'ОТКРЫТ К СТАЖИРОВКАМ И СОТРУДНИЧЕСТВУ',
-    role: 'Frontend-разработчик',
+    role: 'Fullstack-разработчик',
     headline: 'Веб-интерфейсы для учёбы и повседневных задач.',
-    identity: 'Матвей Макушенко / Frontend-разработчик',
+    identity: 'Матвей Макушенко / Fullstack-разработчик',
     intro:
-      'Создаю интерфейсы на React, TypeScript и JavaScript. В командном проекте Klasna участвовал во frontend-разработке образовательной платформы для учеников и учителей.',
+      'Создаю веб-приложения на Node.js, Express и JavaScript. В командном проекте Klasna участвовал во frontend-разработке образовательной платформы для учеников и учителей.',
     subintro:
-      'Мой фокус — frontend. Изучаю Node.js и Express, чтобы понимать приложение целиком.',
+      'Мой фокус — fullstack-разработка: от пользовательских интерфейсов до серверной логики.',
     preview: 'Посмотреть интерфейс',
     previewNote: 'Скриншоты продукта · Это не живое приложение',
     problem: 'Задача',
@@ -140,14 +140,14 @@ export const copy = {
       'Дать ученикам и учителям разные представления расписания, оценок, заданий и учебных материалов в одной платформе.',
     contribution: 'Мой вклад',
     contributionText:
-      'Frontend-разработка в команде из трёх человек на React, TypeScript и React Router. Ниже показаны интерфейсы ученика, учителя и входа.',
+      'Frontend-разработка в команде из трёх человек на React, TypeScript и React Router. Работал над интерфейсами ученика, учителя и входа.',
     delivery: 'Объём проекта',
     deliveryText:
       'Командный прототип с двумя пользовательскими ролями. Backend использует TypeScript и SQLite3: это стек команды, а не мой личный вклад в серверную часть.',
     engineering: 'Объём и технический контекст',
     architecture: 'React-интерфейс → backend приложения → SQLite3',
     evidence:
-      'Объём прототипа: 2 роли, 3 превью экранов, команда из 3 человек. Метрики производительности и влияния на пользователей не измерялись.',
+      'Объём прототипа: 2 роли, команда из 3 человек. Метрики производительности и влияния на пользователей не измерялись.',
     moreWork: 'Belavia / Интерфейс информации о рейсах',
     belaviaType: 'Учебный проект ITSTEP · Vanilla JavaScript',
     belaviaText:

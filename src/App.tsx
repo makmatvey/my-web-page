@@ -1,4 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { usePreferences } from './usePreferences'
 import { copy } from './content'
 import {
@@ -14,9 +21,9 @@ import {
   Terminal,
   Layers3,
   Globe2,
-  Sparkles,
 } from 'lucide-react'
 
+const CvViewer = lazy(() => import('./CvViewer'))
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 const tech = [
   {
@@ -35,22 +42,15 @@ const tech = [
     title: 'backend',
     items: ['Node.js', 'Express', 'TypeScript', 'SQLite3', 'JSON Server'],
   },
-  { title: 'languages', items: ['JavaScript', 'C++', 'Bash'] },
+  { title: 'languages', items: ['JavaScript', 'Python', 'C++', 'Bash'] },
   { title: 'tools', items: ['Git & GitHub', 'Vercel', 'Vite', 'npm', 'Bash'] },
 ]
 function App() {
-  const { lang, setLang, dark, toggleTheme, motion, toggleMotion } =
-    usePreferences()
+  const { lang, setLang, dark, toggleTheme, motion } = usePreferences()
+  const [cvOpen, setCvOpen] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [screen, setScreen] = useState(0)
   const [activeSection, setActiveSection] = useState('about')
   const t = copy[lang]
-  const screens = [
-    { key: 'student', label: t.student, height: 944 },
-    { key: 'teacher', label: t.teacher, height: 945 },
-    { key: 'login', label: t.login, height: 943 },
-  ]
-  const spotlight = useRef<HTMLDivElement>(null)
   const shell = useRef<HTMLDivElement>(null)
   const menuButton = useRef<HTMLButtonElement>(null)
   const navigation = useRef<HTMLElement>(null)
@@ -146,64 +146,8 @@ function App() {
   }, [])
   const labels = ['about', 'work', 'stack', 'journey', 'contact']
   const techTitles = [t.frontend, t.backend, t.languages, t.tools]
-  useEffect(() => {
-    const glow = spotlight.current
-    const media = window.matchMedia('(pointer: fine)')
-    if (!glow || !motion) return
-    let frame = 0
-    let x = 0
-    let y = 0
-    let targetX = 0
-    let targetY = 0
-    let lastTime = 0
-    const follow = (time: number) => {
-      const amount = 1 - Math.exp(-Math.min(time - lastTime, 64) / 100)
-      lastTime = time
-      x += (targetX - x) * amount
-      y += (targetY - y) * amount
-      glow.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      if (Math.hypot(targetX - x, targetY - y) > 0.1) {
-        frame = requestAnimationFrame(follow)
-      } else {
-        frame = 0
-      }
-    }
-    const move = (event: PointerEvent) => {
-      if (!media.matches || event.pointerType === 'touch') return
-      targetX = event.clientX
-      targetY = event.clientY
-      if (!glow.dataset.visible) {
-        x = targetX
-        y = targetY
-        glow.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      }
-      glow.dataset.visible = 'true'
-      if (!frame) {
-        lastTime = performance.now()
-        frame = requestAnimationFrame(follow)
-      }
-    }
-    const hide = () => {
-      cancelAnimationFrame(frame)
-      frame = 0
-      delete glow.dataset.visible
-    }
-    document.addEventListener('pointermove', move)
-    document.addEventListener('pointerleave', hide)
-    window.addEventListener('blur', hide)
-    media.addEventListener('change', hide)
-    return () => {
-      delete glow.dataset.visible
-      cancelAnimationFrame(frame)
-      document.removeEventListener('pointermove', move)
-      document.removeEventListener('pointerleave', hide)
-      window.removeEventListener('blur', hide)
-      media.removeEventListener('change', hide)
-    }
-  }, [motion])
   return (
     <div className="site-shell" ref={shell}>
-      <div ref={spotlight} className="cursor-glow" aria-hidden="true" />
       <a className="skip-link" href="#top">
         {t.skip}
       </a>
@@ -214,19 +158,6 @@ function App() {
               mm<span>.</span>
             </a>
             <div className="top-actions">
-              <button
-                className="icon-control motion-control"
-                onClick={toggleMotion}
-                aria-pressed={motion}
-                aria-label={lang === 'ru' ? 'Анимации' : 'Animations'}
-                title={
-                  lang === 'ru'
-                    ? 'Включить / выключить анимации'
-                    : 'Toggle animations'
-                }
-              >
-                <Sparkles size={18} />
-              </button>
               <button
                 className="text-control"
                 aria-label={t.language}
@@ -262,12 +193,10 @@ function App() {
                 Makushenka<span className="name-period">.</span>
               </a>
             </h1>
-            <p className="hero-role">
-              {lang === 'ru' ? 'Frontend-разработчик' : 'Frontend Developer'}
-            </p>
+            <p className="hero-role">{t.role}</p>
             <p className="hero-intro">{t.headline}</p>
             <p className="sidebar-stack">
-              React <span>/</span> TypeScript <span>/</span> JavaScript
+              Node.js <span>/</span> Express <span>/</span> JavaScript
             </p>
           </div>
           <nav
@@ -293,8 +222,11 @@ function App() {
           <a
             className="resume-link"
             href={asset('Matsvey_Makushenka_CV.pdf')}
-            target="_blank"
-            rel="noreferrer"
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.preventDefault()
+              setCvOpen(true)
+            }}
           >
             CV <ArrowUpRight size={16} />
           </a>
@@ -307,8 +239,8 @@ function App() {
           <div className="profile-footer">
             <img
               src={asset('images/matsvey-profile.jpg')}
-              width="48"
-              height="48"
+              width="96"
+              height="96"
               alt="Matsvey Makushenka"
             />
             <div>
@@ -384,7 +316,15 @@ function App() {
               <span className="project-featured">{t.featured}</span>
             </div>
             <div className="project-heading">
-              <div>
+              <img
+                className="project-logo"
+                src={asset('images/klasna-logo.svg')}
+                width="48"
+                height="48"
+                alt=""
+                loading="lazy"
+              />
+              <div className="project-heading-copy">
                 <h3>
                   Klasna<span className="accent-dot">.</span>
                 </h3>
@@ -406,40 +346,6 @@ function App() {
               <span>Vite</span>
               <span>React Router</span>
               <span>SQLite3</span>
-            </div>
-            <div
-              className="preview-toolbar"
-              role="group"
-              aria-label={t.preview}
-            >
-              {screens.map((item, index) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  aria-pressed={screen === index}
-                  aria-controls="project-preview"
-                  onClick={() => setScreen(index)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="project-image-main" id="project-preview">
-              <img
-                key={`${screen}-${dark}`}
-                src={asset(
-                  `images/klasna-${screens[screen].key}-${dark ? 'dark' : 'light'}.png`,
-                )}
-                alt={`Klasna — ${screens[screen].label}`}
-                loading="lazy"
-                decoding="async"
-                width="1919"
-                height={screens[screen].height}
-              />
-              <div className="image-caption">
-                <span>{screens[screen].label}</span>
-                <span>{t.previewNote}</span>
-              </div>
             </div>
             <div className="project-details">
               {[
@@ -597,7 +503,7 @@ function App() {
               target="_blank"
               rel="noreferrer"
             >
-              CODEWARS · 6 KYU <ArrowUpRight size={15} />
+              CODEWARS · 5 KYU <ArrowUpRight size={15} />
             </a>
           </div>
         </section>
@@ -644,6 +550,15 @@ function App() {
                 target="_blank"
                 rel="noreferrer"
               >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M21.94 4.82 18.7 20.1c-.24 1.08-.88 1.34-1.78.83l-4.94-3.64-2.38 2.29c-.26.26-.48.48-.98.48l.35-5.03 9.16-8.28c.4-.35-.09-.55-.61-.2L6.2 13.68l-4.88-1.53c-1.06-.33-1.08-1.06.22-1.57L20.63 3.2c.88-.32 1.65.2 1.31 1.62Z" />
+                </svg>
                 Telegram <ArrowUpRight size={13} />
               </a>
             </div>
@@ -661,6 +576,15 @@ function App() {
           </a>
         </footer>
       </main>
+      {cvOpen && (
+        <Suspense fallback={null}>
+          <CvViewer
+            lang={lang}
+            url={asset('Matsvey_Makushenka_CV.pdf')}
+            onClose={() => setCvOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   )
 }

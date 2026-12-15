@@ -37,34 +37,139 @@ test('production assets, CV and sections work at a repository subpath', async ({
   expect(errors).toEqual([])
 })
 
-test('project previews respond to role and theme selection', async ({
+test('CV opens inside the site, renders, zooms, downloads and restores focus', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('./')
+  const cv = page.getByRole('link', { name: 'CV', exact: true })
+  await cv.click()
+  const dialog = page.getByRole('dialog', { name: 'Curriculum vitae' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('.cv-viewport')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  )
+  await expect(dialog.locator('.cv-paper')).toBeVisible()
+  await expect(dialog.locator('.textLayer')).toContainText('Klasna')
+  const canvas = dialog.locator('canvas')
+  const initialWidth = await canvas.evaluate(
+    (element) => element.getBoundingClientRect().width,
+  )
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await expect(dialog.locator('.cv-viewport')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  )
+  expect(
+    await canvas.evaluate((element) => element.getBoundingClientRect().width),
+  ).toBeGreaterThan(initialWidth)
+  await page.getByRole('button', { name: 'Fit to width' }).click()
+  await expect(dialog.locator('.cv-viewport')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  )
+  expect(
+    await canvas.evaluate((element) => element.getBoundingClientRect().width),
+  ).toBeCloseTo(initialWidth, 0)
+  const result = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+    .analyze()
+  expect(result.violations).toEqual([])
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download PDF' }).click()
+  expect((await downloadPromise).suggestedFilename()).toBe(
+    'Matsvey_Makushenka_CV.pdf',
+  )
+  await page.keyboard.press('Escape')
+  await expect(dialog).not.toBeAttached()
+  await expect(cv).toBeFocused()
+  await page.getByRole('button', { name: 'Switch to Russian' }).click()
+  await cv.click()
+  await expect(page.getByRole('dialog', { name: 'Резюме' })).toBeVisible()
+  await page.getByRole('button', { name: 'Закрыть резюме' }).click()
+  expect(errors).toEqual([])
+})
+
+test('animations ignore the legacy off preference and follow system motion', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('portfolio-motion', 'off'),
+  )
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('./')
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'on')
+  await expect(
+    page.getByRole('button', { name: /Animations|Анимации/ }),
+  ).toHaveCount(0)
+  await expect(page.locator('[data-motion="visible"]').first()).toBeVisible()
+  const title = page.locator('.hero-copy h1')
+  await expect(title).toHaveCSS('animation-name', 'name-reveal')
+  await expect(page.locator('.hero-role')).toHaveCSS(
+    'animation-name',
+    'element-enter',
+  )
+  if (test.info().project.name === 'desktop') {
+    const resume = page.locator('.resume-link')
+    await resume.evaluate(async (element) => {
+      await Promise.all(
+        element.getAnimations().map((animation) => animation.finished),
+      )
+    })
+    await resume.hover()
+    await expect(resume).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 5, 0)')
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'off')
+  await expect(title).toHaveCSS('animation-name', 'none')
+  await expect(page.locator('.resume-link')).toHaveCSS('transform', 'none')
+})
+
+test('explicit animation opt-in survives reload with system reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./')
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'off')
+  await page.evaluate(() => localStorage.setItem('portfolio-motion', 'on'))
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'on')
+  await expect(page.locator('.hero-copy h1')).toHaveCSS(
+    'animation-name',
+    'name-reveal',
+  )
+  await expect(page.locator('[data-motion="visible"]').first()).toBeVisible()
+  await expect(
+    page.getByRole('button', { name: /Animations|Анимации/ }),
+  ).toHaveCount(0)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'on')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-animations', 'on')
+})
+
+test('project logo and details work in both themes and languages', async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('./')
-  const preview = page.locator('#project-preview img')
-  await page
-    .getByRole('button', { name: 'Teacher dashboard', exact: true })
-    .click()
-  await expect(preview).toHaveAttribute('src', /teacher-light\.png$/)
-  await expect(
-    page.getByRole('button', { name: 'Teacher dashboard', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'Switch color theme' }).click()
-  await expect(preview).toHaveAttribute('src', /teacher-dark\.png$/)
+  const logo = page.locator('.project-logo')
+  await logo.scrollIntoViewIfNeeded()
+  await expect(logo).toHaveAttribute('src', /klasna-logo\.svg$/)
   await expect
     .poll(() =>
-      preview.evaluate(
+      logo.evaluate(
         (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
       ),
     )
     .toBe(true)
-  await page
-    .getByRole('button', { name: 'Authentication', exact: true })
-    .click()
-  await expect(preview).toHaveAttribute('src', /login-dark\.png$/)
+  await expect(page.locator('.project-card img')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Switch color theme' }).click()
+  await expect(logo).toBeVisible()
   await page.getByRole('button', { name: 'Switch to Russian' }).click()
-  await expect(preview).toHaveAttribute('alt', 'Klasna — Авторизация')
   await page.getByText('Объём и технический контекст', { exact: true }).click()
   await expect(page.locator('.architecture')).toBeVisible()
   await expect(page).toHaveTitle(/Матвей Макушенко/)

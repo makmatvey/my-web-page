@@ -37,31 +37,22 @@ export function usePreferences() {
     readPreference('portfolio-language') === 'ru' ? 'ru' : 'en',
   )
   const [theme, setTheme] = useState<Theme>(initialTheme)
-  const [motion, setMotion] = useState(() => {
-    const saved = readPreference('portfolio-motion')
-    return (
-      saved === 'on' ||
-      (saved !== 'off' &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-    )
-  })
+  const [motion, setMotion] = useState(
+    () =>
+      readPreference('portfolio-motion') === 'on' ||
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
   useLayoutEffect(() => {
     document.documentElement.dataset.animations = motion ? 'on' : 'off'
   }, [motion])
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const onChange = () => {
-      if (!['on', 'off'].includes(readPreference('portfolio-motion') ?? ''))
-        setMotion(!media.matches)
-    }
+    // An explicit site opt-in takes priority over the system's default.
+    const onChange = () =>
+      setMotion(readPreference('portfolio-motion') === 'on' || !media.matches)
     media.addEventListener('change', onChange)
     return () => media.removeEventListener('change', onChange)
   }, [])
-  const toggleMotion = () => {
-    const next = !motion
-    savePreference('portfolio-motion', next ? 'on' : 'off')
-    setMotion(next)
-  }
   const hasExplicitTheme = useRef(
     ['light', 'dark'].includes(readPreference('portfolio-theme') ?? ''),
   )
@@ -70,8 +61,8 @@ export function usePreferences() {
     document.documentElement.lang = lang
     document.title =
       lang === 'ru'
-        ? 'Матвей Макушенко — Frontend-разработчик · React и TypeScript'
-        : 'Matsvey Makushenka — Frontend Developer · React & TypeScript'
+        ? 'Матвей Макушенко — Fullstack-разработчик · Node.js и Express'
+        : 'Matsvey Makushenka — Full-Stack Developer · Node.js & Express'
     const description = copy[lang].intro
     document
       .querySelector('meta[name="description"]')
@@ -120,6 +111,5 @@ export function usePreferences() {
     dark: theme === 'dark',
     toggleTheme,
     motion,
-    toggleMotion,
   }
 }
