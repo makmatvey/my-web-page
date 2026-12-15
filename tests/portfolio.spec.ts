@@ -17,7 +17,7 @@ test('production assets, CV and sections work at a repository subpath', async ({
   for (const section of ['about', 'work', 'stack', 'journey', 'contact'])
     await expect(page.locator(`#${section}`)).toBeAttached()
   for (const image of await page.locator('img').all()) {
-    await image.scrollIntoViewIfNeeded()
+    if (await image.isVisible()) await image.scrollIntoViewIfNeeded()
     await expect
       .poll(() =>
         image.evaluate(
@@ -37,13 +37,46 @@ test('production assets, CV and sections work at a repository subpath', async ({
   expect(errors).toEqual([])
 })
 
+test('project previews respond to role and theme selection', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('./')
+  const preview = page.locator('#project-preview img')
+  await page
+    .getByRole('button', { name: 'Teacher dashboard', exact: true })
+    .click()
+  await expect(preview).toHaveAttribute('src', /teacher-light\.png$/)
+  await expect(
+    page.getByRole('button', { name: 'Teacher dashboard', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Switch color theme' }).click()
+  await expect(preview).toHaveAttribute('src', /teacher-dark\.png$/)
+  await expect
+    .poll(() =>
+      preview.evaluate(
+        (image: HTMLImageElement) => image.complete && image.naturalWidth > 0,
+      ),
+    )
+    .toBe(true)
+  await page
+    .getByRole('button', { name: 'Authentication', exact: true })
+    .click()
+  await expect(preview).toHaveAttribute('src', /login-dark\.png$/)
+  await page.getByRole('button', { name: 'Switch to Russian' }).click()
+  await expect(preview).toHaveAttribute('alt', 'Klasna — Авторизация')
+  await page.getByText('Объём и технический контекст', { exact: true }).click()
+  await expect(page.locator('.architecture')).toBeVisible()
+  await expect(page).toHaveTitle(/Матвей Макушенко/)
+})
+
 test('language and theme persist after reload', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('./')
   await page.getByRole('button', { name: 'Switch to Russian' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
   await expect(
-    page.getByRole('heading', { name: 'Избранный проект.' }),
+    page.getByRole('heading', { name: 'Избранные проекты.' }),
   ).toBeVisible()
   await page.getByRole('button', { name: 'Переключить цветовую тему' }).click()
   await page.reload()
@@ -96,7 +129,22 @@ test('navigation supports keyboard, dismissal and anchor selection', async ({
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
-  if (!isMobile) return
+  if (!isMobile) {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const before = await page.locator('.sidebar').boundingBox()
+    await page.locator('#work').scrollIntoViewIfNeeded()
+    await expect(
+      page
+        .getByRole('navigation')
+        .getByRole('link', { name: 'Work', exact: true }),
+    ).toHaveAttribute('aria-current', 'location')
+    const after = await page.locator('.sidebar').boundingBox()
+    expect(Math.abs(after!.y - before!.y)).toBeLessThan(2)
+    await expect(
+      page.getByRole('link', { name: 'CV', exact: true }),
+    ).toBeInViewport()
+    return
+  }
   const menu = page.getByRole('button', { name: 'Main menu' })
   await menu.click()
   await expect(menu).toHaveAttribute('aria-expanded', 'true')

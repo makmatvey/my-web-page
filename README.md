@@ -2,6 +2,10 @@
 
 Responsive English/Russian portfolio built with React 18, TypeScript, Vite, Tailwind's CSS reset and Lucide. Includes the Klasna case study, CV and contacts. Klasna is a prototype, not a deployed product.
 
+See the [portfolio benchmark audit and redesign plan](docs/portfolio-audit.md) for positioning, case-study copy, design decisions and publication follow-ups. The updated page focuses on frontend work, with theme-aware Klasna screen previews and a secondary Belavia coursework case.
+
+The visual design follows a Brittany Chiang inspired split layout: a sticky profile and section navigation on desktop, a single content column on mobile, navy/mint dark colors and a slate/teal light theme. Pointer spotlight and CSS transitions respect reduced motion; the spotlight is disabled on touch devices. Theme follows the system until the visitor makes a choice.
+
 ## Development
 
 Use Node.js 24 LTS (`.nvmrc`) and npm. No credentials, environment variables or backend are required.

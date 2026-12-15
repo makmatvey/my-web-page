@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { copy } from './content'
 
 export type Language = 'en' | 'ru'
 type Theme = 'light' | 'dark'
@@ -36,12 +37,57 @@ export function usePreferences() {
     readPreference('portfolio-language') === 'ru' ? 'ru' : 'en',
   )
   const [theme, setTheme] = useState<Theme>(initialTheme)
+  const [motion, setMotion] = useState(() => {
+    const saved = readPreference('portfolio-motion')
+    return (
+      saved === 'on' ||
+      (saved !== 'off' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    )
+  })
+  useLayoutEffect(() => {
+    document.documentElement.dataset.animations = motion ? 'on' : 'off'
+  }, [motion])
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = () => {
+      if (!['on', 'off'].includes(readPreference('portfolio-motion') ?? ''))
+        setMotion(!media.matches)
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+  const toggleMotion = () => {
+    const next = !motion
+    savePreference('portfolio-motion', next ? 'on' : 'off')
+    setMotion(next)
+  }
   const hasExplicitTheme = useRef(
     ['light', 'dark'].includes(readPreference('portfolio-theme') ?? ''),
   )
 
   useEffect(() => {
     document.documentElement.lang = lang
+    document.title =
+      lang === 'ru'
+        ? 'Матвей Макушенко — Frontend-разработчик · React и TypeScript'
+        : 'Matsvey Makushenka — Frontend Developer · React & TypeScript'
+    const description = copy[lang].intro
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', description)
+    document
+      .querySelector('meta[property="og:title"]')
+      ?.setAttribute('content', document.title)
+    document
+      .querySelector('meta[property="og:description"]')
+      ?.setAttribute('content', description)
+    document
+      .querySelector('meta[property="og:locale"]')
+      ?.setAttribute('content', lang === 'ru' ? 'ru_RU' : 'en_US')
+    document
+      .querySelector('meta[property="og:locale:alternate"]')
+      ?.setAttribute('content', lang === 'ru' ? 'en_US' : 'ru_RU')
     savePreference('portfolio-language', lang)
   }, [lang])
 
@@ -49,7 +95,7 @@ export function usePreferences() {
     document.documentElement.dataset.theme = theme
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'dark' ? '#111318' : '#f7f7f5')
+      ?.setAttribute('content', theme === 'dark' ? '#0f172a' : '#f1f5f9')
   }, [theme])
 
   useEffect(() => {
@@ -68,5 +114,12 @@ export function usePreferences() {
     setTheme(next)
   }
 
-  return { lang, setLang, dark: theme === 'dark', toggleTheme }
+  return {
+    lang,
+    setLang,
+    dark: theme === 'dark',
+    toggleTheme,
+    motion,
+    toggleMotion,
+  }
 }
