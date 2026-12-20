@@ -1,0 +1,98 @@
+.demo .tabs {
+  margin: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.demo .sheet {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: 10px;
+}
+.demo label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 14px 0;
+}
+.demo select {
+  width: 100%;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 10px;
+  min-height: 44px;
+}
+.demo .task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.task input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.demo [role='status']:not(:empty) {
+  margin-top: 16px;
+  color: var(--accent);
+}
+.demo table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+}
+.demo th,
+.demo td {
+  padding: 10px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.demo td:last-child,
+.reservation button {
+  color: var(--accent);
+  font-weight: 700;
+}
+.demo td.alert:last-child {
+  color: #ae341e;
+}
+[data-theme='dark'] .demo td.alert:last-child {
+  color: #ffac98;
+}
+.choices {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 0 16px;
+  margin-bottom: 10px;
+}
+.reservation {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+}
+.demo button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 560px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .demo label {
+    margin: 6px 0;
+  }
+  .demo table {
+    font-size: 12px;
+  }
+  .demo th,
+  .demo td {
+    overflow-wrap: anywhere;
+    padding: 9px 3px;
+  }
+  .demo .sheet {
+    padding: 14px;
+  }
+  .demo .tabs {
+    margin: 10px 0;
+  }
+}

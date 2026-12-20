@@ -1,3 +1,5 @@
+import { track } from './events'
+import './cv.css'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ChevronLeft,
@@ -151,13 +153,14 @@ export default function CvViewer({
               {ru ? 'Резюме' : 'Curriculum vitae'}
               <span>.</span>
             </h2>
-            <p>Matsvey Makushenka</p>
+            <p>{ru ? 'Матвей Макушенко' : 'Matsvey Makushenka'}</p>
           </div>
           <div className="cv-actions">
             <a
               className="cv-download"
               href={url}
-              download="Matsvey_Makushenka_CV.pdf"
+              download={url.split('/').pop()}
+              onClick={() => track('cv_download')}
             >
               <Download size={17} /> {ru ? 'Скачать PDF' : 'Download PDF'}
             </a>

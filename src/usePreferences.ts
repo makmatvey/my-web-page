@@ -33,9 +33,14 @@ export function initialTheme(): Theme {
 }
 
 export function usePreferences() {
-  const [lang, setLang] = useState<Language>(() =>
-    readPreference('portfolio-language') === 'ru' ? 'ru' : 'en',
-  )
+  const [lang, setLang] = useState<Language>(() => {
+    const saved = readPreference('portfolio-language')
+    return saved === 'ru' || saved === 'en'
+      ? saved
+      : /^(ru|be)(-|$)/i.test(navigator.language)
+        ? 'ru'
+        : 'en'
+  })
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [motion, setMotion] = useState(
     () =>
@@ -59,10 +64,7 @@ export function usePreferences() {
 
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title =
-      lang === 'ru'
-        ? 'Матвей Макушенко — Fullstack-разработчик · Node.js и Express'
-        : 'Matsvey Makushenka — Full-Stack Developer · Node.js & Express'
+    document.title = copy[lang].title
     const description = copy[lang].intro
     document
       .querySelector('meta[name="description"]')

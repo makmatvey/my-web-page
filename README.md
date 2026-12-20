@@ -1,56 +1,32 @@
-# Matsvey Makushenka — Portfolio
+# Matsvey Makushenka · Portfolio
 
-Responsive English/Russian portfolio built with React 18, TypeScript, Vite, Tailwind's CSS reset and Lucide. Includes the Klasna case study, CV and contacts. Klasna is a prototype, not a deployed product.
+React, TypeScript and Vite, with local Manrope fonts, RU/EN, light and dark themes, keyboard navigation and reduced motion. Russian and Belarusian browser locales initially select Russian. A saved explicit language or theme takes precedence.
 
-See the [portfolio benchmark audit and redesign plan](docs/portfolio-audit.md) for positioning, case-study copy, design decisions and publication follow-ups. The updated page focuses on frontend work, with theme-aware Klasna screen previews and a secondary Belavia coursework case.
+## Run and verify
 
-The visual design follows a Brittany Chiang inspired split layout: a sticky profile and section navigation on desktop, a single content column on mobile, navy/mint dark colors and a slate/teal light theme. CSS transitions respect reduced motion unless animations have been explicitly enabled for the site. Theme follows the system until the visitor makes a choice.
+Use Node.js 24 and npm. Install with `npm ci`. Start the static development site with `npm run dev` or use `npm run build` followed by `npm start` to serve the full local site at http://127.0.0.1:4174/. The Node server uses Express and built-in SQLite. Set PORT, HOST and DATA_DIR in the server environment as needed.
 
-## Development
+Run `npx playwright install chromium`, `npm run format:check`, `npm run check` and `npm audit --audit-level=moderate`. Tests exercise a production build in a repository subfolder on desktop and mobile Chromium. Automated accessibility checks complement manual checks.
 
-Use Node.js 24 LTS (`.nvmrc`) and npm. No credentials, environment variables or backend are required.
+## Content
 
-```bash
-npm ci
-npm run dev
-```
+- `src/content.ts` holds bilingual copy, professional links and the four-person Klasna team description.
+- The first screen presents frontend services. Both CVs retain the Junior Fullstack role, identify AI-assisted experience and link to the public team repository.
+- The PROD certificate documents the first qualifying round in 2026. Participation in round two is reported by the owner.
+- `npm run materials` uses Playwright Chromium to regenerate the two one-page PDFs, WebP thumbnails and the social card from local project assets. The original PNGs are used by the large viewer.
+- `src/Demos.tsx` contains a stand-alone Klasna gradebook example, a bilingual board drawn from Belavia coursework data and a fictional barbershop. The demos do not submit real student, flight or customer data.
+- [Belavia source patch](docs/belavia.patch) applies to makmatvey/ITStepFinalProject at 2d70e2a. It removes a duplicate startup handler and corrects the departure time column. The hosted app is independently deployed.
+- [Profile copy](docs/profile-copy.md) contains drafts for external profiles. [Previous audit](docs/portfolio-audit.md) is historical and describes earlier layouts.
 
-## Verification
+## Publish
 
-```bash
-npx playwright install chromium
-npm run format:check
-npm run check
-npm audit --audit-level=moderate
-```
+Build with SITE_URL set to the final public HTTPS URL including any repository subdirectory to generate absolute Open Graph and canonical URLs. A local build uses a relative social image and omits the canonical link. There is no automatic publication.
 
-`check` builds the production application with strict TypeScript checks and runs Playwright against the build at `/my-web-page/` in desktop/mobile Chromium. Tests cover assets/PDF, preferences, blocked storage, keyboard navigation, mobile menus, narrow layouts, reduced motion and automated WCAG checks in both languages/themes. Automated checks supplement manual review; they do not certify full accessibility or all-browser compatibility.
+**Static hosting** serves the contents of `dist/` under a URL with a trailing slash. The booking demo runs in memory. There are no analytics requests or external font requests.
 
-`npm run format` applies Prettier. CI runs these checks for pushes to `main` and pull requests, uploading a production `dist` artifact on success. Dependabot proposes dependency updates monthly.
+**Node hosting** runs `npm start` from the project root after a build. Mount it at the origin root behind HTTPS and keep the database directory outside the public folder. The Node server enables anonymous event totals and an isolated booking demo. Each booking demo uses a fresh random session key. Rows expire after an hour and are periodically purged. Bookings are fictional and separate from site metrics. Restarting with a persistent DATA_DIR retains totals. Add appropriate traffic controls at the hosting proxy before public use.
 
-## Production deployment
-
-```bash
-npm run build
-npm run preview
-```
-
-Upload the contents of `dist/` to an HTTPS static host. `preview` is for local verification, not a production server. Relative assets support domain roots and repository subdirectories, including GitHub Pages. Use a trailing slash on the deployment directory URL.
-
-The repository is private. Pushing code does **not** publish a public website; GitHub Pages is not enabled. To use Pages later, choose a plan supporting private repositories (or deliberately change visibility after reviewing personal information), select GitHub Actions as the Pages source, and deploy `dist` with the official Pages actions. See the [Vite deployment guide](https://vite.dev/guide/static-deploy.html#github-pages).
-
-Production HTML includes a Content Security Policy restricting scripts, workers and document requests to the same origin, allowing local PDF fonts/images via blob URLs and Google Fonts, and disabling forms and embedded objects. The CV uses a lazy-loaded PDF.js viewer inside a themed dialog. Development retains Vite HMR without this production policy. On hosts supporting response headers, also configure `X-Content-Type-Options: nosniff` and `Content-Security-Policy: frame-ancestors 'none'`. A meta CSP cannot enforce frame restrictions. Verify live headers after deployment.
-
-## Structure and maintenance
-
-- `src/App.tsx`: page sections and mobile navigation.
-- `src/content.ts`: English/Russian copy; update factual dates and competition statuses here.
-- `src/usePreferences.ts`: validated preferences, system theme and restricted-storage fallback.
-- `src/styles.css`: responsive design, focus, contrast and reduced motion.
-- `public/`: images, favicon and CV; all are shipped to visitors.
-- `tests/`: production regression and accessibility checks.
-
-Language/theme choices stay in local browser storage. No analytics or application API calls are used. Google Fonts is the only external resource provider; system fonts remain available when it is unreachable.
+Run `npm run stats` with the same DATA_DIR to see UTC daily counts for project views, demos, GitHub, CV opens/downloads, Telegram and email. Counts include test visits to that server and do not measure actual offers. The event table contains only the day, event type, project and count. Do Not Track disables event reporting. There is no public reporting endpoint. Static development and preview builds leave the API disabled.
 
 ## History and recovery
 

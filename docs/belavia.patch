@@ -1,0 +1,28 @@
+diff --git a/src/index.html b/src/index.html
+index 230ac6d..1c4aeb1 100644
+--- a/src/index.html
++++ b/src/index.html
+@@ -138,7 +138,7 @@
+ 						<tr>
+ 							<th>Авиакомпания</th>
+ 							<th>Направление</th>
+-							<th>Время прибытия</th>
++							<th>Время вылета</th>
+ 							<th>Статус</th>
+ 						</tr>
+ 					</thead>
+diff --git a/src/js/index/get-departures.js b/src/js/index/get-departures.js
+index ca0e7a7..0266ea5 100644
+--- a/src/js/index/get-departures.js
++++ b/src/js/index/get-departures.js
+@@ -98,10 +98,6 @@ departuresButton.addEventListener('click', async () => {
+ 	}
+ })
+ 
+-document.addEventListener('DOMContentLoaded', () => {
+-    arrivalsButton.click()
+-})
+-
+ function getStatusColor(status) {
+     const colors = {
+         'Вылетел': '#4caf50',
