@@ -20,7 +20,9 @@ Run `npx playwright install chromium`, `npm run format:check`, `npm run check` a
 
 ## Publish
 
-Build with SITE_URL set to the final public HTTPS URL including any repository subdirectory to generate absolute Open Graph and canonical URLs. A local build uses a relative social image and omits the canonical link. There is no automatic publication.
+The public site is https://makmatvey.github.io/my-web-page/. Pushes to `main` and manual runs of the quality workflow publish `dist/` to GitHub Pages after all checks pass. Pull requests run checks without deploying. The workflow sets SITE_URL to the public URL for Open Graph and canonical metadata. GitHub Pages must use GitHub Actions as its publishing source.
+
+For other hosts, build with SITE_URL set to the final public HTTPS URL including any repository subdirectory. A local build uses a relative social image and omits the canonical link.
 
 **Static hosting** serves the contents of `dist/` under a URL with a trailing slash. The booking demo runs in memory. There are no analytics requests or external font requests.
 
